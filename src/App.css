@@ -1,38 +1,544 @@
-.App {
-  text-align: center;
+/* ===== RESET & BASE ===== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
-.App-logo {
-  height: 40vmin;
-  pointer-events: none;
+body {
+  font-family: 'Poppins', 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg, #2c1810 0%, #3d2817 100%);
+  min-height: 100vh;
+  color: #fff;
+  overflow-x: hidden;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .App-logo {
-    animation: App-logo-spin infinite 20s linear;
-  }
-}
-
-.App-header {
-  background-color: #282c34;
+/* ===== APP LAYOUT ===== */
+.app {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 20px;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+}
+
+/* ===== HEADER ===== */
+.app-header {
+  text-align: center;
+  margin-bottom: 30px;
+  background: rgba(139, 69, 19, 0.3);
+  padding: 20px 30px;
+  border-radius: 20px;
+  backdrop-filter: blur(10px);
+  border: 2px solid rgba(160, 82, 45, 0.4);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+
+.app-header h1 {
+  color: #d4a574;
+  font-size: 3rem;
+  font-weight: 800;
+  text-shadow: 0 4px 8px rgba(0, 0, 0, 0.6);
+  letter-spacing: 3px;
+  margin-bottom: 5px;
+}
+
+.subtitle {
+  color: #c9a87c;
+  font-size: 1.1rem;
+  font-weight: 400;
+  opacity: 0.9;
+}
+
+/* ===== GAME CONTAINER ===== */
+.game-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+/* ===== BOARD - Plateau en bois simple ===== */
+.board {
+  background: linear-gradient(145deg, #8B4513 0%, #A0522D 50%, #8B4513 100%);
+  border-radius: 30px;
+  padding: 50px 40px;
+  position: relative;
+  box-shadow:
+          0 20px 60px rgba(0, 0, 0, 0.6),
+          inset 0 2px 10px rgba(255, 255, 255, 0.1),
+          inset 0 -2px 10px rgba(0, 0, 0, 0.3);
+  border: 6px solid #654321;
+  margin: 0 auto;
+  max-width: 900px;
+  width: 100%;
+}
+
+/* ===== PLAYER ZONES ===== */
+.player-zone {
+  margin-bottom: 30px;
+}
+
+.player-zone:last-child {
+  margin-bottom: 0;
+}
+
+.player-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 30px;
+  margin-bottom: 20px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 15px;
+  border: 2px solid rgba(212, 165, 116, 0.3);
+}
+
+.player-name {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.7);
+  transition: all 0.3s ease;
+}
+
+.player-name.active {
+  color: #ffd700;
+  text-shadow: 0 0 15px rgba(255, 215, 0, 0.8);
+}
+
+.player-score {
+  font-size: 2rem;
+  font-weight: 800;
+  color: #d4a574;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+/* ===== ROWS ===== */
+.row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  margin: 15px 0;
+}
+
+/* ===== SEPARATOR ===== */
+.board-separator {
+  height: 60px;
+  display: flex;
   align-items: center;
   justify-content: center;
-  font-size: calc(10px + 2vmin);
-  color: white;
+  margin: 25px 0;
+  position: relative;
 }
 
-.App-link {
-  color: #61dafb;
+.board-separator::before {
+  content: '';
+  position: absolute;
+  width: 80%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(212, 165, 116, 0.4), transparent);
 }
 
-@keyframes App-logo-spin {
+.center-indicator {
+  width: 70px;
+  height: 70px;
+  background: #654321;
+  border: 3px solid #d4a574;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  color: #d4a574;
+  font-weight: bold;
+  box-shadow: 0 0 20px rgba(212, 165, 116, 0.3);
+  z-index: 5;
+}
+
+/* ===== HOLE - Trous simples et élégants ===== */
+.hole {
+  background: radial-gradient(circle at 30% 30%, #1a0f0a 0%, #000000 100%);
+  border: 4px solid #654321;
+  border-radius: 50%;
+  width: 130px;
+  height: 130px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  margin: 0 auto;
+  cursor: default;
+  transition: all 0.3s ease;
+  box-shadow:
+          inset 0 8px 20px rgba(0, 0, 0, 0.9),
+          0 4px 15px rgba(0, 0, 0, 0.5);
+}
+
+/* État cliquable */
+.hole.clickable {
+  cursor: pointer;
+  border-color: #8B4513;
+}
+
+.hole.clickable:hover {
+  transform: translateY(-5px);
+  border-color: #d4a574;
+  box-shadow:
+          inset 0 8px 20px rgba(0, 0, 0, 0.9),
+          0 8px 25px rgba(212, 165, 116, 0.5);
+}
+
+.hole.highlighted {
+  animation: highlightPulse 2s infinite;
+}
+
+@keyframes highlightPulse {
+  0%, 100% {
+    border-color: #d4a574;
+    box-shadow:
+            inset 0 8px 20px rgba(0, 0, 0, 0.9),
+            0 4px 20px rgba(255, 215, 0, 0.4);
+  }
+  50% {
+    border-color: #ffd700;
+    box-shadow:
+            inset 0 8px 20px rgba(0, 0, 0, 0.9),
+            0 8px 30px rgba(255, 215, 0, 0.6);
+  }
+}
+
+/* ===== SEEDS CONTAINER ===== */
+.seeds-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ===== GRAINS - Cailloux simples et réalistes ===== */
+.absolute {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #bfb5a8 0%, #8a7f72 50%, #5a5247 100%);
+  box-shadow:
+          inset -1px -2px 4px rgba(0, 0, 0, 0.5),
+          inset 1px 1px 3px rgba(255, 255, 255, 0.3),
+          0 3px 6px rgba(0, 0, 0, 0.6);
+}
+
+/* Variations de couleur */
+.absolute:nth-child(2n) {
+  background: radial-gradient(circle at 30% 25%, #aea399 0%, #7a6f62 50%, #4a4238 100%);
+}
+
+.absolute:nth-child(3n) {
+  background: radial-gradient(circle at 40% 35%, #c4b8a8 0%, #958975 50%, #5e5449 100%);
+}
+
+/* Petit reflet sur le caillou */
+.absolute > div {
+  position: absolute;
+  top: 20%;
+  left: 25%;
+  width: 30%;
+  height: 30%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* ===== SEED COUNTER ===== */
+.seed-counter {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 32px;
+  height: 32px;
+  background: #654321;
+  border: 2px solid #d4a574;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  font-weight: bold;
+  color: #d4a574;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+  z-index: 10;
+}
+
+/* ===== HOLE INDEX ===== */
+.hole-index {
+  position: absolute;
+  bottom: 8px;
+  right: 12px;
+  font-size: 0.75rem;
+  color: rgba(212, 165, 116, 0.6);
+  font-weight: 600;
+  background: rgba(0, 0, 0, 0.3);
+  padding: 2px 6px;
+  border-radius: 8px;
+}
+
+/* ===== CONTROLS ===== */
+.controls {
+  text-align: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 15px;
+  border: 2px solid rgba(212, 165, 116, 0.3);
+}
+
+.instructions {
+  color: #d4a574;
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.instructions-detail {
+  color: rgba(212, 165, 116, 0.7);
+  font-size: 0.95rem;
+  font-family: 'Courier New', monospace;
+}
+
+.animation-indicator {
+  text-align: center;
+  padding: 15px;
+  background: rgba(255, 215, 0, 0.1);
+  border-radius: 12px;
+  border: 2px solid rgba(255, 215, 0, 0.3);
+}
+
+.animation-indicator p {
+  color: #ffd700;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+/* ===== GAME OVER MODAL ===== */
+.game-over-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  backdrop-filter: blur(10px);
+  animation: fadeIn 0.4s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.modal-content {
+  background: linear-gradient(145deg, #8B4513 0%, #654321 100%);
+  padding: 50px;
+  border-radius: 30px;
+  text-align: center;
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.7);
+  border: 4px solid #d4a574;
+  animation: modalSlideUp 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  max-width: 500px;
+  margin: 20px;
+}
+
+@keyframes modalSlideUp {
   from {
-    transform: rotate(0deg);
+    transform: translateY(100px) scale(0.8);
+    opacity: 0;
   }
   to {
-    transform: rotate(360deg);
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+.modal-content h2 {
+  font-size: 2.8rem;
+  margin-bottom: 30px;
+  color: #ffd700;
+  text-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
+}
+
+.scores {
+  display: flex;
+  justify-content: space-around;
+  margin-bottom: 40px;
+  gap: 30px;
+}
+
+.score {
+  text-align: center;
+}
+
+.score span:first-child {
+  display: block;
+  color: #c9a87c;
+  font-size: 1.1rem;
+  margin-bottom: 10px;
+}
+
+.score-value {
+  font-size: 3rem;
+  font-weight: 800;
+  color: #ffd700;
+  text-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+}
+
+.new-game-btn {
+  background: linear-gradient(135deg, #d4a574 0%, #a0792d 100%);
+  color: #1a0f0a;
+  border: none;
+  padding: 18px 40px;
+  border-radius: 50px;
+  font-size: 1.2rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+}
+
+.new-game-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6);
+  background: linear-gradient(135deg, #ffd700 0%, #d4a574 100%);
+}
+
+/* ===== FOOTER ===== */
+.app-footer {
+  text-align: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 15px;
+  border: 2px solid rgba(212, 165, 116, 0.3);
+  margin-top: 30px;
+}
+
+.app-footer p {
+  color: #c9a87c;
+  font-size: 0.9rem;
+  margin: 5px 0;
+}
+
+/* ===== ANIMATIONS ===== */
+.hole.receiving-grain {
+  animation: receivePulse 0.4s ease-out;
+}
+
+@keyframes receivePulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 992px) {
+  .board {
+    padding: 40px 30px;
+  }
+
+  .hole {
+    width: 110px;
+    height: 110px;
+  }
+
+  .absolute {
+    width: 16px;
+    height: 16px;
+  }
+
+  .row {
+    gap: 15px;
+  }
+}
+
+@media (max-width: 768px) {
+  .app-header h1 {
+    font-size: 2.5rem;
+  }
+
+  .board {
+    padding: 30px 20px;
+  }
+
+  .hole {
+    width: 90px;
+    height: 90px;
+  }
+
+  .absolute {
+    width: 14px;
+    height: 14px;
+  }
+
+  .row {
+    gap: 12px;
+  }
+
+  .center-indicator {
+    width: 60px;
+    height: 60px;
+    font-size: 1.8rem;
+  }
+
+  .modal-content {
+    padding: 40px 25px;
+  }
+
+  .modal-content h2 {
+    font-size: 2.2rem;
+  }
+
+  .score-value {
+    font-size: 2.5rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .app-header h1 {
+    font-size: 2rem;
+  }
+
+  .board {
+    padding: 25px 15px;
+  }
+
+  .hole {
+    width: 70px;
+    height: 70px;
+  }
+
+  .absolute {
+    width: 12px;
+    height: 12px;
+  }
+
+  .seed-counter {
+    width: 26px;
+    height: 26px;
+    font-size: 0.8rem;
+  }
+
+  .row {
+    gap: 10px;
+  }
+
+  .player-name {
+    font-size: 1.2rem;
+  }
+
+  .player-score {
+    font-size: 1.6rem;
   }
 }
